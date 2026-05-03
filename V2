@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TED Patient Portal | Electronic Health Record</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #2a2a2a;
+      background: #f5f5f5;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0d1e30 0%, #1a2e4a 50%, #2d4a69 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .login-card {
+      background: white;
+      border-radius: 12px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .login-logo-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #c9a961, #d4b574);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 16px;
+    }
+    .login-logo h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      color: #1a2e4a;
+      margin-bottom: 4px;
+    }
+    .login-logo p { font-size: 0.85rem; color: #888; }
+    .login-form label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1a2e4a;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .login-form input[type="text"],
+    .login-form input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .login-form input:focus {
+      outline: none;
+      border-color: #2c7a8c;
+    }
+    .login-error {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1a2e4a, #2d4a69);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      font-family: inherit;
+    }
+    .login-btn:hover { opacity: 0.9; }
+    .login-demo {
+      margin-top: 20px;
+      padding: 14px;
+      background: #f8f6f3;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #5a5a5a;
+      text-align: center;
+    }
+    .login-demo strong { color: #1a2e4a; }
+
+    /* ── PORTAL WRAPPER ── */
+    #portal { display: none; }
+
+    /* ── HEADER ── */
+    .ehr-header {
+      background: linear-gradient(135deg, #1a2e4a 0%, #2d4a69 100%);
+      color: white;
+      padding: 16px 5%;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .header-logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: #c9a961;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .logo-text h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; }
+    .logo-text p { font-size: 0.72rem; opacity: 0.85; letter-spacing: 0.05em; }
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .header-patient { text-align: right; }
+    .patient-name { font-size: 1rem; font-weight: 600; }
+    .patient-id { font-size: 0.75rem; opacity: 0.8; }
+    .provider-badge {
+      background: rgba(201,169,97,0.2);
+      border: 1px solid rgba(201,169,97,0.5);
+      color: #c9a961;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .logout-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: white;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+    /* ── LAYOUT ── */
+    .ehr-container {
+      max-width: 1400px;
+      margin: 30px auto;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+    }
+    .ehr-sidebar {
+      background: white;
+      border-radius: 8px;
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .sidebar-nav { list-style: none; }
+    .nav-item { border-bottom: 1px solid #f0f0f0; }
+    .nav-item:last-child { border-bottom: none; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 18px;
+      text-decoration: none; color: #2a2a2a;
+      font-weight: 500; font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+    .nav-link:hover, .nav-link.active { background: #f8f6f3; color: #2c7a8c; }
+    .nav-link.active { border-left: 4px solid #2c7a8c; }
+    .nav-icon { font-size: 1.1rem; width: 22px; text-align: center; }
+    .ehr-main {
+      background: white;
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-header { margin-bottom: 24px; padding-bottom: 18px; border-bottom: 2px solid #f0f0f0; }
+    .section-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; color: #1a2e4a; margin-bottom: 6px; }
+    .section-header p { color: #5a5a5a; font-size: 0.92rem; }
+    .subsection-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; color: #1a2e4a;
+      margin: 28px 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ── ALERT BANNER ── */
+    .alert-banner {
+      border-left: 4px solid #ffc107;
+      background: #fff3cd;
+      padding: 14px 18px; margin-bottom: 22px; border-radius: 4px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .alert-banner.info { background: #d1ecf1; border-left-color: #17a2b8; }
+    .alert-icon { font-size: 1.3rem; }
+    .alert-content h4 { font-size: 0.92rem; font-weight: 600; margin-bottom: 3px; }
+    .alert-content p { font-size: 0.83rem; color: #5a5a5a; }
+
+    /* ── DASHBOARD CARDS ── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px; margin-bottom: 28px;
+    }
+    .dashboard-card {
+      background: linear-gradient(135deg, #2c7a8c, #4a9aa8);
+      color: white; padding: 22px; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .dashboard-card.secondary { background: linear-gradient(135deg, #c9a961, #d4b574); color: #1a2e4a; }
+    .dashboard-card.neutral { background: #f8f6f3; color: #2a2a2a; }
+    .card-icon { font-size: 1.8rem; margin-bottom: 10px; opacity: 0.9; }
+    .card-label { font-size: 0.8rem; opacity: 0.9; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; line-height: 1; margin-bottom: 6px; }
+    .card-detail { font-size: 0.85rem; opacity: 0.85; }
+
+    /* ── TREATMENT TIMELINE ── */
+    .treatment-timeline { background: #f8f6f3; padding: 26px; border-radius: 8px; margin-bottom: 28px; }
+    .timeline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .timeline-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: #1a2e4a; }
+    .progress-text { font-size: 0.82rem; color: #5a5a5a; margin-bottom: 3px; text-align: right; }
+    .progress-percent { font-weight: 600; color: #2c7a8c; font-size: 1.05rem; }
+    .infusion-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+    .infusion-item { text-align: center; }
+    .infusion-circle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #e0e0e0;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px;
+      font-weight: 700; font-size: 1rem; color: #999;
+      cursor: pointer; position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      user-select: none;
+    }
+    .infusion-circle:hover { transform: scale(1.08); }
+    .infusion-circle.completed { background: #2c7a8c; color: white; }
+    .infusion-circle.completed::after {
+      content: '✓';
+      position: absolute; top: -7px; right: -7px;
+      background: #28a745; width: 18px; height: 18px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; border: 2px solid white;
+    }
+    .infusion-circle.current {
+      background: #c9a961; color: #1a2e4a;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 4px rgba(201,169,97,0.2); }
+      50% { box-shadow: 0 0 0 8px rgba(201,169,97,0.1); }
+    }
+    .infusion-label { font-size: 0.72rem; color: #5a5a5a; font-weight: 500; }
+    .infusion-date { font-size: 0.68rem; color: #999; margin-top: 3px; }
+    .infusion-hint { font-size: 0.78rem; color: #888; margin-top: 14px; font-style: italic; }
+
+    /* ── QUICK ACTIONS ── */
+    .quick-actions { background: linear-gradient(135deg, #1a2e4a, #2d4a69); padding: 22px; border-radius: 8px; margin-bottom: 28px; }
+    .quick-actions h3 { color: white; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; margin-bottom: 18px; }
+    .quick-action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .quick-action-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      padding: 14px 18px; border-radius: 6px; color: white;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s; font-size: 0.88rem; cursor: pointer;
+      font-family: inherit; text-decoration: none;
+    }
+    .quick-action-btn:hover { background: rgba(255,255,255,0.2); transform: translateX(3px); }
+    .quick-action-icon { font-size: 1.2rem; }
+
+    /* ── MEASUREMENTS ── */
+    .measurements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 16px; }
+    .measurement-card { background: white; border: 2px solid #f0f0f0; border-radius: 8px; padding: 18px; }
+    .measurement-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .measurement-title { font-weight: 600; color: #1a2e4a; font-size: 0.95rem; }
+    .measurement-trend { font-size: 1.1rem; }
+    .trend-improving { color: #28a745; }
+    .trend-stable { color: #ffc107; }
+    .trend-concerning { color: #dc3545; }
+    .measurement-value { font-size: 1.9rem; font-weight: 700; color: #2c7a8c; margin-bottom: 6px; }
+    .measurement-detail { font-size: 0.82rem; color: #5a5a5a; }
+    .measurement-history { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f0f0f0; }
+    .history-item { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.82rem; }
+    .history-date { color: #999; }
+    .history-value { font-weight: 600; color: #2a2a2a; }
+
+    /* ── DATA TABLE ── */
+    .data-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .data-table thead { background: #f8f6f3; }
+    .data-table th { padding: 12px 14px; text-align: left; font-weight: 600; color: #1a2e4a; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+    .data-table tbody tr:hover { background: #fafafa; }
+    .status-badge {
+      padding: 3px 9px; border-radius: 12px;
+      font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .status-badge.normal, .status-badge.completed { background: #d4edda; color: #155724; }
+    .status-badge.scheduled { background: #d1ecf1; color: #0c5460; }
+    .status-badge.pending { background: #fff3cd; color: #856404; }
+    .status-badge.positive, .status-badge.active { background: #f8d7da; color: #721c24; }
+    .status-badge.abnormal { background: #fff3cd; color: #856404; }
+
+    /* ── SYMPTOM LOGGER ── */
+    .symptom-logger { background: #f8f6f3; padding: 22px; border-radius: 8px; margin-bottom: 16px; }
+    .symptom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .symptom-item {
+      background: white; padding: 14px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .symptom-name { font-size: 0.88rem; color: #2a2a2a; }
+    .severity-indicator { display: flex; gap: 5px; }
+    .severity-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: #e0e0e0; cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .severity-dot:hover { transform: scale(1.3); }
+    .severity-dot.active { background: #2c7a8c; }
+
+    /* ── FORMS & PANELS ── */
+    .form-panel {
+      background: #f8f6f3; border-radius: 8px; padding: 22px;
+      margin-top: 16px; margin-bottom: 16px;
+      border: 1px solid #e8e4de;
+    }
+    .form-panel h4 { font-size: 1rem; font-weight: 600; color: #1a2e4a; margin-bottom: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: #5a5a5a; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 2px solid #e0e0e0; border-radius: 6px;
+      font-size: 0.9rem; font-family: inherit;
+      transition: border-color 0.2s; background: white;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { outline: none; border-color: #2c7a8c; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.2s; font-family: inherit; text-decoration: none;
+    }
+    .btn-primary { background: #2c7a8c; color: white; }
+    .btn-primary:hover { background: #23626f; transform: translateY(-1px); }
+    .btn-secondary { background: white; color: #2c7a8c; border: 2px solid #2c7a8c; }
+    .btn-secondary:hover { background: #2c7a8c; color: white; }
+    .btn-outline { background: transparent; color: #5a5a5a; border: 2px solid #e0e0e0; }
+    .btn-outline:hover { border-color: #2c7a8c; color: #2c7a8c; }
+    .btn-danger { background: white; color: #dc3545; border: 2px solid #dc3545; }
+    .btn-danger:hover { background: #dc3545; color: white; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+    .action-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    /* ── NOTES ── */
+    .notes-section {
+      background: #fffbf0; border: 2px solid #c9a961;
+      border-radius: 8px; padding: 22px; margin-bottom: 28px;
+    }
+    .notes-section h4 { color: #1a2e4a; margin-bottom: 14px; font-size: 1.05rem; }
+    .note-item { background: white; padding: 14px; border-radius: 6px; margin-bottom: 10px; }
+    .note-header { display: flex; justify-content: space-between; margin-bottom: 8px; align-items: flex-start; gap: 8px; }
+    .note-author { font-weight: 600; color: #2c7a8c; font-size: 0.88rem; }
+    .note-date { font-size: 0.78rem; color: #999; white-space: nowrap; }
+    .note-content { font-size: 0.88rem; line-height: 1.6; color: #2a2a2a; }
+
+    /* ── PATIENT EDIT MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 500; padding: 20px;
+    }
+    .modal-card {
+      background: white; border-radius: 10px; padding: 32px;
+      width: 100%; max-width: 480px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .modal-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: #1a2e4a; margin-bottom: 20px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .ehr-container { grid-template-columns: 1fr; }
+      .ehr-sidebar { position: static; }
+      .sidebar-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+      .nav-item { border-bottom: none; border-right: 1px solid #f0f0f0; }
+      .nav-item:last-child { border-right: none; }
+    }
+    @media (max-width: 768px) {
+      .header-content { flex-wrap: wrap; }
+      .header-right { flex-wrap: wrap; gap: 10px; }
+      .ehr-container { padding: 0 4%; margin: 16px auto; gap: 16px; }
+      .ehr-main { padding: 18px; }
+      .infusion-grid { grid-template-columns: repeat(4, 1fr); }
+      .infusion-circle { width: 44px; height: 44px; font-size: 0.9rem; }
+      .sidebar-nav { grid-template-columns: 1fr; }
+      .nav-item { border-right: none; border-bottom: 1px solid #f0f0f0; }
+      .action-buttons { flex-direction: column; }
+      .btn { justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .infusion-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">👁️</div>
+      <h1>TED Patient Portal</h1>
+      <p>Provider Login — Electronic Health Record</p>
+    </div>
+    <form class="login-form" id="login-form" onsubmit="handleLogin(event)">
+      <div id="login-error" class="login-error">Invalid credentials. Please try again.</div>
+      <label for="username">Provider ID</label>
+      <input type="text" id="username" placeholder="e.g. DR-ZALDIVAR" autocomplete="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+      <button type="submit" class="login-btn">Sign In →</button>
+    </form>
+    <div class="login-demo">
+      <strong>Demo Credentials</strong><br>
+      Provider: <strong>DR-ZALDIVAR</strong> &nbsp;|&nbsp; Nurse: <strong>RN-INFUSION</strong><br>
+      Password: <strong>TED2026!</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PORTAL
+════════════════════════════════════════ -->
+<div id="portal">
+
+  <!-- Header -->
+  <header class="ehr-header">
+    <div class="header-content">
+      <div class="header-logo">
+        <div class="logo-icon">👁️</div>
+        <div class="logo-text">
+          <h1>TED Patient Portal</h1>
+          <p>Electronic Health Record System</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-patient">
+          <div class="patient-name" id="header-patient-name">Sarah Johnson</div>
+          <div class="patient-id" id="header-patient-id">Patient ID: TED-2024-00847 | DOB: 04/15/1978</div>
+        </div>
+        <span class="provider-badge" id="provider-badge">Dr. Zaldivar</span>
+        <button class="logout-btn" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="ehr-container">
+
+    <!-- Sidebar -->
+    <aside class="ehr-sidebar">
+      <ul class="sidebar-nav">
+        <li class="nav-item"><a href="#dashboard" class="nav-link active"><span class="nav-icon">📊</span>Dashboard</a></li>
+        <li class="nav-item"><a href="#treatment" class="nav-link"><span class="nav-icon">💊</span>Treatment</a></li>
+        <li class="nav-item"><a href="#measurements" class="nav-link"><span class="nav-icon">📏</span>Measurements</a></li>
+        <li class="nav-item"><a href="#labs" class="nav-link"><span class="nav-icon">🧪</span>Lab Results</a></li>
+        <li class="nav-item"><a href="#symptoms" class="nav-link"><span class="nav-icon">📝</span>Symptoms</a></li>
+        <li class="nav-item"><a href="#appointments" class="nav-link"><span class="nav-icon">📅</span>Appointments</a></li>
+        <li class="nav-item"><a href="#notes" class="nav-link"><span class="nav-icon">📋</span>Notes</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ehr-main">
+
+      <!-- Dashboard -->
+      <div id="dashboard">
+        <div class="section-header">
+          <h2>Patient Dashboard</h2>
+          <p>Overview of thyroid eye disease treatment and health status &mdash;
+            <button class="btn btn-sm btn-outline" onclick="openPatientModal()" style="margin-left:6px;">✏️ Edit Patient Info</button>
+          </p>
+        </div>
+
+        <div class="alert-banner info" id="next-infusion-banner">
+          <span class="alert-icon">📅</span>
+          <div class="alert-content">
+            <h4 id="banner-title">Next Infusion Scheduled</h4>
+            <p id="banner-text">Loading…</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid" id="dashboard-cards"></div>
+      </div>
+
+      <!-- Treatment Timeline -->
+      <div id="treatment" class="treatment-timeline" style="margin-bottom:28px;">
+        <div class="timeline-header">
+          <h3>TEPEZZA Treatment Schedule</h3>
+          <div>
+            <div class="progress-text">Treatment Progress</div>
+            <div class="progress-percent" id="progress-pct">—</div>
+          </div>
+        </div>
+        <div class="infusion-grid" id="infusion-grid"></div>
+        <div class="infusion-hint">Click an infusion circle to toggle its status (pending → current → completed).</div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="quick-action-grid">
+          <button class="quick-action-btn" onclick="scrollTo('symptoms');toggleForm('symptom-form')">
+            <span class="quick-action-icon">📝</span>Update Symptoms
+          </button>
+          <button class="quick-action-btn" onclick="scrollTo('appointments');toggleForm('appt-form')">
+            <span class="quick-action-icon">📅</span>Schedule Appointment
+          </button>
+          <button class="quick-action-btn" onclick="scrollTo('notes');toggleForm('note-form')">
+            <span class="quick-action-icon">💬</span>Add Provider Note
+          </button>
+          <button class="quick-action-btn" onclick="scrollTo('measurements');toggleForm('measurement-form')">
+            <span class="quick-action-icon">📏</span>Enter Measurements
+          </button>
+        </div>
+      </div>
+
+      <!-- Measurements -->
+      <div id="measurements">
+        <div class="subsection-title">
+          Clinical Measurements
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('measurement-form')">+ Add Entry</button>
+        </div>
+
+        <div id="measurement-form" class="form-panel" style="display:none;">
+          <h4>📏 New Measurement Entry</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="m-date">
+            </div>
+            <div class="form-group">
+              <label>Proptosis OD (mm)</label>
+              <input type="number" id="m-od" step="0.1" min="0" max="40" placeholder="e.g. 19.5">
+            </div>
+            <div class="form-group">
+              <label>Proptosis OS (mm)</label>
+              <input type="number" id="m-os" step="0.1" min="0" max="40" placeholder="e.g. 18.0">
+            </div>
+            <div class="form-group">
+              <label>CAS Score (0–7)</label>
+              <input type="number" id="m-cas" min="0" max="7" placeholder="0–7">
+            </div>
+            <div class="form-group">
+              <label>Diplopia Score (0–3)</label>
+              <select id="m-dip">
+                <option value="">Select…</option>
+                <option value="0">0 – None</option>
+                <option value="1">1 – Intermittent</option>
+                <option value="2">2 – Inconstant</option>
+                <option value="3">3 – Constant</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveMeasurement()">💾 Save Entry</button>
+            <button class="btn btn-outline" onclick="toggleForm('measurement-form')">Cancel</button>
+          </div>
+        </div>
+
+        <div class="measurements-grid" id="measurements-grid"></div>
+      </div>
+
+      <!-- Lab Results -->
+      <div id="labs">
+        <div class="subsection-title">
+          Recent Lab Results
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('lab-form')">+ Add Result</button>
+        </div>
+
+        <div id="lab-form" class="form-panel" style="display:none;">
+          <h4>🧪 New Lab Result</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Test Name</label>
+              <input type="text" id="lab-name" placeholder="e.g. TSH">
+            </div>
+            <div class="form-group">
+              <label>Result</label>
+              <input type="text" id="lab-result" placeholder="e.g. 1.8 μIU/mL">
+            </div>
+            <div class="form-group">
+              <label>Reference Range</label>
+              <input type="text" id="lab-ref" placeholder="e.g. 0.4 – 4.0">
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="lab-date">
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="lab-status">
+                <option value="normal">Normal</option>
+                <option value="abnormal">Abnormal</option>
+                <option value="positive">Positive</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveLab()">💾 Save Result</button>
+            <button class="btn btn-outline" onclick="toggleForm('lab-form')">Cancel</button>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Test</th><th>Result</th><th>Reference Range</th><th>Date</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="labs-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Symptoms -->
+      <div id="symptoms">
+        <div class="subsection-title">
+          Current Symptoms
+          <button class="btn btn-sm btn-secondary" onclick="saveSymptoms()">💾 Save Symptoms</button>
+        </div>
+        <p style="font-size:0.85rem;color:#888;margin-bottom:14px;">Click the dots to set severity (1 = mild, 5 = severe).</p>
+        <div class="symptom-logger">
+          <div class="symptom-grid" id="symptom-grid"></div>
+        </div>
+
+        <div id="symptom-form" class="form-panel" style="display:none;">
+          <h4>📝 Symptom Notes</h4>
+          <div class="form-group full">
+            <label>Clinical Notes on Symptoms</label>
+            <textarea id="symptom-notes" placeholder="Describe current symptom presentation, changes since last visit…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveSymptoms()">💾 Save</button>
+            <button class="btn btn-outline" onclick="toggleForm('symptom-form')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appointments -->
+      <div id="appointments">
+        <div class="subsection-title">
+          Upcoming Appointments
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('appt-form')">+ Schedule</button>
+        </div>
+
+        <div id="appt-form" class="form-panel" style="display:none;">
+          <h4>📅 New Appointment</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="appt-date">
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="time" id="appt-time">
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="appt-type">
+                <option>TEPEZZA Infusion</option>
+                <option>Follow-up Exam</option>
+                <option>Lab Draw</option>
+                <option>Imaging</option>
+                <option>Consultation</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Provider</label>
+              <input type="text" id="appt-provider" placeholder="e.g. Dr. Zaldivar">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="appt-location" placeholder="e.g. Luxe Infusions – Raleigh">
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="appt-status">
+                <option value="scheduled">Confirmed</option>
+                <option value="pending">Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveAppointment()">💾 Save Appointment</button>
+            <button class="btn btn-outline" onclick="toggleForm('appt-form')">Cancel</button>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr><th>Date &amp; Time</th><th>Type</th><th>Provider</th><th>Location</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="appt-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Provider Notes -->
+      <div id="notes">
+        <div class="subsection-title">
+          Provider Notes
+          <button class="btn btn-sm btn-primary" onclick="toggleForm('note-form')">+ Add Note</button>
+        </div>
+
+        <div id="note-form" class="form-panel" style="display:none;">
+          <h4>📋 New Provider Note</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Author</label>
+              <input type="text" id="note-author" placeholder="Dr. / RN Name">
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="note-date">
+            </div>
+            <div class="form-group full">
+              <label>Clinical Note</label>
+              <textarea id="note-content" style="min-height:120px;" placeholder="Enter clinical observations, assessment, and plan…"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveNote()">💾 Save Note</button>
+            <button class="btn btn-outline" onclick="toggleForm('note-form')">Cancel</button>
+          </div>
+        </div>
+
+        <div class="notes-section" id="notes-list"></div>
+      </div>
+
+      <!-- Bottom Actions -->
+      <div class="action-buttons" style="margin-top:28px;">
+        <button class="btn btn-primary" onclick="scrollTo('notes');toggleForm('note-form')">💬 Add Provider Note</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Summary</button>
+        <button class="btn btn-outline" onclick="exportData()">📥 Export Data (JSON)</button>
+      </div>
+
+    </main>
+  </div><!-- /.ehr-container -->
+</div><!-- /#portal -->
+
+<!-- Patient Edit Modal -->
+<div id="patient-modal" class="modal-overlay" style="display:none;" onclick="closePatientModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3>Edit Patient Information</h3>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="form-group">
+        <label>Patient Name</label>
+        <input type="text" id="edit-name">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="text" id="edit-dob" placeholder="MM/DD/YYYY">
+      </div>
+      <div class="form-group">
+        <label>Patient ID</label>
+        <input type="text" id="edit-pid">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="savePatientInfo()">💾 Save</button>
+      <button class="btn btn-outline" onclick="document.getElementById('patient-modal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════ */
+const PROVIDERS = {
+  'DR-ZALDIVAR': { password: 'TED2026!', display: 'Dr. Zaldivar, MD' },
+  'RN-INFUSION': { password: 'TED2026!', display: 'Infusion Nurse – RN' }
+};
+
+function handleLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('username').value.trim().toUpperCase();
+  const pass = document.getElementById('password').value;
+  const err  = document.getElementById('login-error');
+
+  if (PROVIDERS[user] && PROVIDERS[user].password === pass) {
+    sessionStorage.setItem('ted_provider', JSON.stringify({ id: user, display: PROVIDERS[user].display }));
+    err.style.display = 'none';
+    showPortal();
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function handleLogout() {
+  sessionStorage.removeItem('ted_provider');
+  document.getElementById('portal').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+}
+
+function showPortal() {
+  const prov = getProvider();
+  document.getElementById('provider-badge').textContent = prov.display;
+  document.getElementById('note-author').value = prov.display;
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('portal').style.display = 'block';
+  initPortal();
+}
+
+function getProvider() {
+  return JSON.parse(sessionStorage.getItem('ted_provider') || '{"display":"Provider"}');
+}
+
+/* ══════════════════════════════════════════════
+   DEFAULT DATA
+══════════════════════════════════════════════ */
+const DEFAULT = {
+  patient: { name: 'Sarah Johnson', dob: '04/15/1978', id: 'TED-2024-00847' },
+  infusions: [
+    { num: 1, status: 'completed', week: 'Week 0',  date: 'Jan 15, 2026' },
+    { num: 2, status: 'completed', week: 'Week 3',  date: 'Feb 5, 2026' },
+    { num: 3, status: 'completed', week: 'Week 6',  date: 'Feb 26, 2026' },
+    { num: 4, status: 'current',   week: 'Week 9',  date: 'Mar 19, 2026' },
+    { num: 5, status: 'pending',   week: 'Week 12', date: 'Apr 9, 2026' },
+    { num: 6, status: 'pending',   week: 'Week 15', date: 'Apr 30, 2026' },
+    { num: 7, status: 'pending',   week: 'Week 18', date: 'May 21, 2026' },
+    { num: 8, status: 'pending',   week: 'Week 21', date: 'Jun 11, 2026' }
+  ],
+  measurements: {
+    proptosisOD: [
+      { date: 'Jan 15, 2026', value: 22.0 },
+      { date: 'Feb 5, 2026',  value: 21.0 },
+      { date: 'Feb 26, 2026', value: 20.0 },
+      { date: 'Mar 19, 2026', value: 19.5 }
+    ],
+    proptosisOS: [
+      { date: 'Jan 15, 2026', value: 20.5 },
+      { date: 'Feb 5, 2026',  value: 19.5 },
+      { date: 'Feb 26, 2026', value: 18.5 },
+      { date: 'Mar 19, 2026', value: 18.0 }
+    ],
+    cas: [
+      { date: 'Jan 15, 2026', value: 5 },
+      { date: 'Feb 5, 2026',  value: 4 },
+      { date: 'Feb 26, 2026', value: 3 },
+      { date: 'Mar 19, 2026', value: 2 }
+    ],
+    diplopia: [
+      { date: 'Jan 15, 2026', value: 3 },
+      { date: 'Feb 5, 2026',  value: 2 },
+      { date: 'Feb 26, 2026', value: 2 },
+      { date: 'Mar 19, 2026', value: 1 }
+    ]
+  },
+  labs: [
+    { name: 'TSH',             result: '1.8 μIU/mL', ref: '0.4 – 4.0',       date: 'Feb 26, 2026', status: 'normal' },
+    { name: 'Free T4',         result: '1.2 ng/dL',  ref: '0.8 – 1.8',       date: 'Feb 26, 2026', status: 'normal' },
+    { name: 'TSH Receptor Ab', result: '2.5 IU/L',   ref: '<0.9 (negative)', date: 'Feb 26, 2026', status: 'positive' },
+    { name: 'CBC',             result: 'WNL',         ref: 'See full report', date: 'Feb 26, 2026', status: 'normal' },
+    { name: 'CMP',             result: 'WNL',         ref: 'See full report', date: 'Feb 26, 2026', status: 'normal' }
+  ],
+  symptoms: {
+    'Eye Pain': 1,
+    'Double Vision': 2,
+    'Eye Redness': 1,
+    'Swelling': 1,
+    'Light Sensitivity': 2,
+    'Dry Eyes': 3
+  },
+  appointments: [
+    { date: '2026-03-19', time: '10:00', type: 'TEPEZZA Infusion', provider: 'Infusion Nursing Team', location: 'Luxe Infusions – Raleigh', status: 'scheduled' },
+    { date: '2026-03-26', time: '14:00', type: 'Follow-up Exam',   provider: 'Dr. Zaldivar',          location: 'NC Surgery',               status: 'scheduled' },
+    { date: '2026-04-09', time: '10:00', type: 'TEPEZZA Infusion', provider: 'Infusion Nursing Team', location: 'Luxe Infusions – Raleigh', status: 'scheduled' }
+  ],
+  notes: [
+    { author: 'Dr. Zaldivar, MD', date: 'Feb 26, 2026', content: 'Patient showing excellent response to TEPEZZA therapy. Proptosis decreased bilaterally by 2.5mm. CAS score improved from 5/7 to 2/7, indicating transition to inactive disease. Diplopia significantly improved — now intermittent vs constant. Patient reports improved quality of life and decreased eye pain. Continue current treatment plan. Next assessment after infusion #5.' },
+    { author: 'Infusion Nurse – RN', date: 'Feb 26, 2026', content: 'TEPEZZA infusion #3 completed without complications. Vital signs stable throughout 90-minute infusion. No adverse reactions noted. Patient tolerated treatment well. Pre-medications administered as ordered. Post-infusion monitoring complete, patient discharged in stable condition.' }
+  ]
+};
+
+/* ══════════════════════════════════════════════
+   STORAGE
+══════════════════════════════════════════════ */
+function getData() {
+  try {
+    const raw = localStorage.getItem('ted_portal_data');
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT));
+  } catch { return JSON.parse(JSON.stringify(DEFAULT)); }
+}
+function saveData(d) { localStorage.setItem('ted_portal_data', JSON.stringify(d)); }
+
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+function initPortal() {
+  const d = getData();
+  renderPatientHeader(d.patient);
+  renderDashboard(d);
+  renderTimeline(d.infusions);
+  renderMeasurements(d.measurements);
+  renderLabs(d.labs);
+  renderSymptoms(d.symptoms);
+  renderAppointments(d.appointments);
+  renderNotes(d.notes);
+  setDateDefaults();
+}
+
+function renderPatientHeader(p) {
+  document.getElementById('header-patient-name').textContent = p.name;
+  document.getElementById('header-patient-id').textContent =
+    `Patient ID: ${p.id} | DOB: ${p.dob}`;
+}
+
+function renderDashboard(d) {
+  const completed = d.infusions.filter(i => i.status === 'completed').length;
+  const total = d.infusions.length;
+  const pct = Math.round((completed / total) * 100);
+
+  const odArr = d.measurements.proptosisOD;
+  const odLatest = odArr[odArr.length - 1]?.value ?? '—';
+  const odBaseline = odArr[0]?.value ?? odLatest;
+  const odDelta = (odBaseline - odLatest).toFixed(1);
+
+  const casArr = d.measurements.cas;
+  const casLatest = casArr[casArr.length - 1]?.value ?? '—';
+  const casBaseline = casArr[0]?.value ?? casLatest;
+
+  const nextInfusion = d.infusions.find(i => i.status === 'current' || i.status === 'pending');
+  document.getElementById('banner-text').textContent =
+    nextInfusion
+      ? `Your infusion #${nextInfusion.num} is scheduled for ${nextInfusion.date} — ${nextInfusion.week}`
+      : 'All infusions complete. Contact your provider for next steps.';
+
+  document.getElementById('dashboard-cards').innerHTML = `
+    <div class="dashboard-card">
+      <div class="card-icon">💊</div>
+      <div class="card-label">Treatment Progress</div>
+      <div class="card-value">${completed}/${total}</div>
+      <div class="card-detail">Infusions Completed (${pct}%)</div>
+    </div>
+    <div class="dashboard-card secondary">
+      <div class="card-icon">📉</div>
+      <div class="card-label">Proptosis Reduction (OD)</div>
+      <div class="card-value">${odDelta} mm</div>
+      <div class="card-detail">Current: ${odLatest} mm | Baseline: ${odBaseline} mm</div>
+    </div>
+    <div class="dashboard-card neutral">
+      <div class="card-icon">📊</div>
+      <div class="card-label">CAS Score</div>
+      <div class="card-value">${casLatest}/7</div>
+      <div class="card-detail">${casLatest <= 2 ? 'Inactive disease' : 'Active disease'} (baseline ${casBaseline}/7)</div>
+    </div>
+    <div class="dashboard-card neutral">
+      <div class="card-icon">📅</div>
+      <div class="card-label">Treatment Day</div>
+      <div class="card-value">${completed * 21}</div>
+      <div class="card-detail">${(total - completed) * 21} days remaining</div>
+    </div>
+  `;
+}
+
+function renderTimeline(infusions) {
+  const completed = infusions.filter(i => i.status === 'completed').length;
+  const pct = Math.round((completed / infusions.length) * 100);
+  document.getElementById('progress-pct').textContent = `${pct}% Complete`;
+
+  document.getElementById('infusion-grid').innerHTML = infusions.map((inf, idx) => `
+    <div class="infusion-item">
+      <div class="infusion-circle ${inf.status}" onclick="cycleInfusion(${idx})" title="Click to change status">${inf.num}</div>
+      <div class="infusion-label">${inf.week}</div>
+      <div class="infusion-date">${inf.date}</div>
+    </div>
+  `).join('');
+}
+
+function renderMeasurements(m) {
+  const dipLabel = ['None', 'Intermittent', 'Inconstant', 'Constant'];
+  const cards = [
+    { title: 'Proptosis (OD)', arr: m.proptosisOD, unit: ' mm', fmt: v => v.toFixed(1) },
+    { title: 'Proptosis (OS)', arr: m.proptosisOS, unit: ' mm', fmt: v => v.toFixed(1) },
+    { title: 'CAS Score', arr: m.cas, unit: '/7', fmt: v => v, sub: v => v <= 2 ? 'Inactive disease' : 'Active disease' },
+    { title: 'Diplopia Score', arr: m.diplopia, unit: '', fmt: v => v, sub: v => dipLabel[v] ?? '' }
+  ];
+
+  document.getElementById('measurements-grid').innerHTML = cards.map(c => {
+    const arr = c.arr;
+    if (!arr.length) return '';
+    const latest = arr[arr.length - 1];
+    const baseline = arr[0];
+    const delta = latest.value - baseline.value;
+    const trend = delta < 0 ? '↓' : delta > 0 ? '↑' : '→';
+    const tClass = delta < 0 ? 'trend-improving' : delta > 0 ? 'trend-concerning' : 'trend-stable';
+    const history = arr.slice().reverse().slice(0, 4);
+    return `
+      <div class="measurement-card">
+        <div class="measurement-header">
+          <span class="measurement-title">${c.title}</span>
+          <span class="measurement-trend ${tClass}">${trend}</span>
+        </div>
+        <div class="measurement-value">${c.fmt(latest.value)}${c.unit}</div>
+        <div class="measurement-detail">
+          Baseline: ${c.fmt(baseline.value)}${c.unit}
+          ${c.sub ? ' | ' + c.sub(latest.value) : ''}
+        </div>
+        <div class="measurement-history">
+          ${history.map(h => `
+            <div class="history-item">
+              <span class="history-date">${h.date}</span>
+              <span class="history-value">${c.fmt(h.value)}${c.unit}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLabs(labs) {
+  document.getElementById('labs-tbody').innerHTML = labs.map((l, i) => `
+    <tr>
+      <td>${l.name}</td>
+      <td><strong>${l.result}</strong></td>
+      <td>${l.ref}</td>
+      <td>${l.date}</td>
+      <td><span class="status-badge ${l.status}">${l.status}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteLab(${i})">✕</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:#999;padding:20px;">No lab results recorded.</td></tr>';
+}
+
+function renderSymptoms(symptoms) {
+  const max = 5;
+  document.getElementById('symptom-grid').innerHTML = Object.entries(symptoms).map(([name, level]) => `
+    <div class="symptom-item">
+      <span class="symptom-name">${name}</span>
+      <div class="severity-indicator">
+        ${Array.from({length: max}, (_, i) => `
+          <span class="severity-dot ${i < level ? 'active' : ''}"
+                onclick="setSymptom('${name}', ${i + 1})"
+                title="Severity ${i + 1}"></span>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAppointments(appts) {
+  const sorted = [...appts].sort((a, b) => (a.date + a.time) < (b.date + b.time) ? -1 : 1);
+  document.getElementById('appt-tbody').innerHTML = sorted.map((a, i) => {
+    const dt = new Date(`${a.date}T${a.time}`);
+    const label = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      + ' ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `
+      <tr>
+        <td><strong>${label}</strong></td>
+        <td>${a.type}</td>
+        <td>${a.provider}</td>
+        <td>${a.location}</td>
+        <td><span class="status-badge ${a.status}">
+          ${a.status === 'scheduled' ? 'Confirmed' : 'Pending'}
+        </span></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteAppt(${i})">✕</button></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#999;padding:20px;">No appointments scheduled.</td></tr>';
+}
+
+function renderNotes(notes) {
+  const el = document.getElementById('notes-list');
+  el.innerHTML = '<h4>Recent Provider Notes</h4>' + (notes.length
+    ? notes.slice().reverse().map((n, i) => `
+        <div class="note-item">
+          <div class="note-header">
+            <span class="note-author">${n.author}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="note-date">${n.date}</span>
+              <button class="btn btn-sm btn-danger" onclick="deleteNote(${notes.length - 1 - i})">✕</button>
+            </div>
+          </div>
+          <div class="note-content">${n.content}</div>
+        </div>
+      `).join('')
+    : '<p style="color:#999;font-size:0.88rem;">No provider notes recorded.</p>');
+}
+
+/* ══════════════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════════════ */
+function cycleInfusion(idx) {
+  const d = getData();
+  const cycle = ['pending', 'current', 'completed'];
+  const cur = d.infusions[idx].status;
+  d.infusions[idx].status = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
+  saveData(d);
+  renderTimeline(d.infusions);
+  renderDashboard(d);
+}
+
+function saveMeasurement() {
+  const dateRaw = document.getElementById('m-date').value;
+  const od   = parseFloat(document.getElementById('m-od').value);
+  const os   = parseFloat(document.getElementById('m-os').value);
+  const cas  = parseInt(document.getElementById('m-cas').value);
+  const dip  = document.getElementById('m-dip').value;
+
+  if (!dateRaw) { alert('Please enter a date.'); return; }
+
+  const date = new Date(dateRaw + 'T12:00:00');
+  const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  const d = getData();
+  if (!isNaN(od))  d.measurements.proptosisOD.push({ date: label, value: od });
+  if (!isNaN(os))  d.measurements.proptosisOS.push({ date: label, value: os });
+  if (!isNaN(cas)) d.measurements.cas.push({ date: label, value: cas });
+  if (dip !== '')  d.measurements.diplopia.push({ date: label, value: parseInt(dip) });
+  saveData(d);
+
+  ['m-date','m-od','m-os','m-cas'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('m-dip').selectedIndex = 0;
+  toggleForm('measurement-form');
+  renderMeasurements(d.measurements);
+  renderDashboard(d);
+}
+
+function saveLab() {
+  const name   = document.getElementById('lab-name').value.trim();
+  const result = document.getElementById('lab-result').value.trim();
+  const ref    = document.getElementById('lab-ref').value.trim();
+  const dateRaw = document.getElementById('lab-date').value;
+  const status = document.getElementById('lab-status').value;
+
+  if (!name || !result || !dateRaw) { alert('Please fill in test name, result, and date.'); return; }
+
+  const date = new Date(dateRaw + 'T12:00:00');
+  const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  const d = getData();
+  d.labs.unshift({ name, result, ref, date: label, status });
+  saveData(d);
+
+  ['lab-name','lab-result','lab-ref','lab-date'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('lab-status').selectedIndex = 0;
+  toggleForm('lab-form');
+  renderLabs(d.labs);
+}
+
+function deleteLab(i) {
+  if (!confirm('Delete this lab result?')) return;
+  const d = getData();
+  d.labs.splice(i, 1);
+  saveData(d);
+  renderLabs(d.labs);
+}
+
+function setSymptom(name, level) {
+  const d = getData();
+  d.symptoms[name] = (d.symptoms[name] === level) ? 0 : level;
+  saveData(d);
+  renderSymptoms(d.symptoms);
+}
+
+function saveSymptoms() {
+  const d = getData();
+  saveData(d);
+  toggleForm('symptom-form');
+  alert('Symptoms saved.');
+}
+
+function saveAppointment() {
+  const date     = document.getElementById('appt-date').value;
+  const time     = document.getElementById('appt-time').value;
+  const type     = document.getElementById('appt-type').value;
+  const provider = document.getElementById('appt-provider').value.trim();
+  const location = document.getElementById('appt-location').value.trim();
+  const status   = document.getElementById('appt-status').value;
+
+  if (!date || !time) { alert('Please enter date and time.'); return; }
+
+  const d = getData();
+  d.appointments.push({ date, time, type, provider, location, status });
+  saveData(d);
+
+  ['appt-date','appt-time','appt-provider','appt-location'].forEach(id => document.getElementById(id).value = '');
+  toggleForm('appt-form');
+  renderAppointments(d.appointments);
+}
+
+function deleteAppt(i) {
+  if (!confirm('Delete this appointment?')) return;
+  const d = getData();
+  d.appointments.splice(i, 1);
+  saveData(d);
+  renderAppointments(d.appointments);
+}
+
+function saveNote() {
+  const author  = document.getElementById('note-author').value.trim();
+  const dateRaw = document.getElementById('note-date').value;
+  const content = document.getElementById('note-content').value.trim();
+
+  if (!author || !content || !dateRaw) { alert('Please fill in all note fields.'); return; }
+
+  const date = new Date(dateRaw + 'T12:00:00');
+  const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  const d = getData();
+  d.notes.push({ author, date: label, content });
+  saveData(d);
+
+  document.getElementById('note-content').value = '';
+  document.getElementById('note-date').value = '';
+  toggleForm('note-form');
+  renderNotes(d.notes);
+}
+
+function deleteNote(i) {
+  if (!confirm('Delete this note?')) return;
+  const d = getData();
+  d.notes.splice(i, 1);
+  saveData(d);
+  renderNotes(d.notes);
+}
+
+/* ── Patient modal ── */
+function openPatientModal() {
+  const d = getData();
+  document.getElementById('edit-name').value = d.patient.name;
+  document.getElementById('edit-dob').value  = d.patient.dob;
+  document.getElementById('edit-pid').value  = d.patient.id;
+  document.getElementById('patient-modal').style.display = 'flex';
+}
+
+function closePatientModal(e) {
+  if (e.target === document.getElementById('patient-modal'))
+    document.getElementById('patient-modal').style.display = 'none';
+}
+
+function savePatientInfo() {
+  const d = getData();
+  d.patient.name = document.getElementById('edit-name').value.trim();
+  d.patient.dob  = document.getElementById('edit-dob').value.trim();
+  d.patient.id   = document.getElementById('edit-pid').value.trim();
+  saveData(d);
+  renderPatientHeader(d.patient);
+  document.getElementById('patient-modal').style.display = 'none';
+}
+
+/* ── Helpers ── */
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setDateDefaults() {
+  const today = new Date().toISOString().split('T')[0];
+  ['m-date','lab-date','appt-date','note-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = today;
+  });
+}
+
+function exportData() {
+  const d = getData();
+  const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ted-portal-${d.patient.id}-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+}
+
+/* ══════════════════════════════════════════════
+   BOOT
+══════════════════════════════════════════════ */
+(function() {
+  const prov = sessionStorage.getItem('ted_provider');
+  if (prov) {
+    showPortal();
+  }
+})();
+</script>
+</body>
+</html>
